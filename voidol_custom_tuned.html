@@ -866,7 +866,7 @@ NEWCH.forEach((c,k)=>{UNI[11+k]=c.un});
 function sb(lv){const r=document.querySelector('input[name=p]:checked');if(r)startBattle(+r.value,lv)}
 function daily(){S.coins+=3000;S.daily=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);save();render()}
 let NOKEEP=0;
-function render(){const y=window.scrollY,keep=!NOKEEP,c0=cx,s0=scr;LASTBACK=null;const h=V[scr](),bar=LASTBACK&&scr!='home',a=$('#app');a.className=bar?'hasbar':'';a.innerHTML=(bar?`<div class="topbar"><button class="btn g" onclick="go('${LASTBACK}')">← 戻る</button></div>`:'')+h;if(keep&&y>0){window.scrollTo(0,y);requestAnimationFrame(()=>{if(cx===c0&&scr===s0)window.scrollTo(0,y)})}}
+function render(){const y=window.scrollY,sl=[...document.querySelectorAll('.scl')].map(e=>e.scrollTop),keep=!NOKEEP,c0=cx,s0=scr;LASTBACK=null;const h=V[scr](),bar=LASTBACK&&scr!='home',a=$('#app');a.className=bar?'hasbar':'';a.innerHTML=(bar?`<div class="topbar"><button class="btn g" onclick="go('${LASTBACK}')">← 戻る</button></div>`:'')+h;if(!NOKEEP)document.querySelectorAll('.scl').forEach((e,i)=>{if(sl[i])e.scrollTop=sl[i]});if(keep&&y>0){window.scrollTo(0,y);requestAnimationFrame(()=>{if(cx===c0&&scr===s0)window.scrollTo(0,y)})}}
 const LIM=[31],BOSSONLY=[26,27,28,29];
 CH.push({n:'〜Baby Sweet Berry Love〜小倉唯',e:'🍓',h:335,per:'スイートなベリー',b:[68,66,62,72,46,48],g:[1.15,1.1,1.1,1.2,.9,.9],ult:'こんなにも好きだよ',us:0});BASEN.push(CH[25].n);BASEU.push(CH[25].ult);
 CH.push({n:'石見舞菜香',e:'🎧',h:150,per:'ほんわか',b:[64,60,52,64,50,58],g:[1.1,1.05,1,1.1,.95,1],ult:'クッション',us:0});BASEN.push(CH[26].n);BASEU.push(CH[26].ult);
