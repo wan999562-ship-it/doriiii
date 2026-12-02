@@ -334,8 +334,8 @@ const NEWSK2=[
 {n:'ファンの加護'}
 ];
 NEWSK2.forEach(x=>{SKI[x.n]=''});
-const RARE=['伝説の暴露','伝説のステージ','奇跡の歌声','女神降臨','王者のオーラ','神速のトーク','魂を揺さぶる絶叫'];
-const EVO={'神ボイス':{to:'神ボイス・極',s:0,need:800},'圧倒的歌唱力':{to:'超・圧倒的歌唱力',s:3,need:800},'バズ投稿':{to:'超バズ投稿',s:2,need:800},'鉄人':{to:'鋼鉄の鉄人',s:4,need:800},'ファンの声援':{to:'ファンの大声援',s:2,need:750},'深呼吸':{to:'ディープブレス',s:4,need:750},'全力ステージ':{to:'全力ステージ・覚醒',s:0,need:850},'ブーイング返し':{to:'ブーイング返し・改',s:2,need:700}};
+const RARE=['伝説の暴露','伝説のステージ','奇跡の歌声','女神降臨','王者のオーラ','神速のトーク','魂を揺さぶる絶叫','世界を変える歌声','トレンドの女王'];
+const EVO={'神ボイス':{to:'神ボイス・極',s:0,need:800},'圧倒的歌唱力':{to:'超・圧倒的歌唱力',s:3,need:800},'バズ投稿':{to:'超バズ投稿',s:2,need:800},'鉄人':{to:'鋼鉄の鉄人',s:4,need:800},'ファンの声援':{to:'ファンの大声援',s:2,need:750},'深呼吸':{to:'ディープブレス',s:4,need:750},'全力ステージ':{to:'全力ステージ・覚醒',s:0,need:850},'ブーイング返し':{to:'ブーイング返し・改',s:2,need:700},'ウィスパーボイス':{to:'ウィスパー・クライシス',s:3,need:800},'バラード':{to:'ララバイ',s:3,need:800},'大バズり':{to:'超拡散バズ',s:2,need:800},'じわじわ炎上':{to:'大炎上',s:2,need:750},'フォロワー募集':{to:'フォロワー大募集',s:2,need:750}};
 const NOPOOL=new Set([...RARE,...Object.values(EVO).map(e=>e.to)]);
 const PASSV={};
 function applyPas(f,sk){(sk||[]).forEach(n=>{const p=PASSV[n];if(p)p(f)});return f}
@@ -542,7 +542,7 @@ if(Math.random()>=Math.min(1,a.s[5]/1100)){if(a.g>=100&&(Math.random()<.4+a.s[5]
 let best={t:'atk'},bv=scoreAct(a,d,best);av.forEach(n=>{const o={t:'sk',n},v=scoreAct(a,d,o);if(v>bv){bv=v;best=o}});if(a.g>=100){const o={t:'ult'},v=scoreAct(a,d,o);if(v>bv){bv=v;best=o}}return best}
 function act2(a,d,ch){let t;a.fk=null;ch=ch||aiPick(a,d);
 if(ch.t=='ult'&&a.g>=100){a.g=0;a.fk={n:a.ult,u:1};t=hit(a,d,a.us,3.2,'🌟必殺『'+a.ult+'』！')}
-else if(ch.t=='sk'&&a.sk.includes(ch.n)&&!(a.cd[ch.n]>0)&&sdCan(ch.n,a,d)){a.cd[ch.n]=(SKD[ch.n]&&SKD[ch.n].cd)||(ch.n[0]=='@'?2:3);a.fk={n:ch.n};a.lvm=1+.15*(((a.slv||{})[ch.n]||1)-1);t=skill(a,d,ch.n);a.lvm=1;if(sn(ch.n)!=ch.n&&ch.n[0]!='@')t=t.split(ch.n).join(sn(ch.n))}
+else if(ch.t=='sk'&&a.sk.includes(ch.n)&&!(a.cd[ch.n]>0)&&sdCan(ch.n,a,d)){a.cd[ch.n]=(SKD[ch.n]&&SKD[ch.n].cd)||(ch.n[0]=='@'?2:3);if(ch.n!='アンコール'&&ch.n[0]!='@')a.lsk=ch.n;a.fk={n:ch.n};a.lvm=1+.15*(((a.slv||{})[ch.n]||1)-1);t=skill(a,d,ch.n);a.lvm=1;if(sn(ch.n)!=ch.n&&ch.n[0]!='@')t=t.split(ch.n).join(sn(ch.n))}
 else if(ch.t=='guard'){sdSet(a,'tough',1,1);a.g=Math.min(100,a.g+20);t='🛡防御！被ダメージ軽減・ゲージ+20'}
 else t=hit(a,d,0,1,'👊通常攻撃');
 a.g=Math.min(100,a.g+12);for(const k in a.cd)a.cd[k]--;sdTick(a);return t}
@@ -721,7 +721,7 @@ const SHOP=[
 {id:'tg',ic:'🎯',n:'弱点克服ドリンク',p:400,d:'最も低いステータス+60',f:T=>up(T,T.st.indexOf(Math.min(...T.st)),60)},
 {id:'co',ic:'🎓',n:'専属コーチ契約',p:1500,d:'全ステータス+40（1育成につき2回まで）',f:T=>[0,1,2,3,4,5].map(k=>up(T,k,40)).join(' ')},
 {id:'sd',ic:'🧪',n:'スキルの種',p:900,d:'ランダムなスキルを1つ獲得（手札がいっぱいなら入れ替え可）',f:T=>{const n=P(SKN.filter(x=>!T.sk.includes(x)));if(!n)return'覚えられるスキルがなかった…';return'スキル「'+sn(n)+'」獲得！'+gain(T,n)}},
-{id:'rar',ic:'💎',n:'レアスキルの種',p:2400,d:'レアスキルをランダムに1つ獲得（強力！手札がいっぱいなら入れ替え可）',f:T=>{const rr=RARE.filter(x=>!T.sk.includes(x));if(!rr.length)return'獲得できるレアスキルがなかった…';const n=P(rr);return'★レアスキル「'+sn(n)+'」獲得！'+gain(T,n)}},
+{id:'rar',ic:'💎',n:'レアスキルの種',p:1560,d:'レアスキルをランダムに1つ獲得（強力！手札がいっぱいなら入れ替え可）',f:T=>{const rr=RARE.filter(x=>!T.sk.includes(x));if(!rr.length)return'獲得できるレアスキルがなかった…';const n=P(rr);return'★レアスキル「'+sn(n)+'」獲得！'+gain(T,n)}},
 {id:'frg',ic:'🔹',n:'限界突破の欠片',p:500,d:'全ステータス上限+50（何度でも・上限2000まで／ツアー編は4000まで）',f:T=>capUp(T,50)},
 {id:'lim',ic:'🌟',n:'限界突破の書',p:1200,d:'全ステータス上限+150（買うほど値上がり・上限2000まで／ツアー編は4000まで）',f:T=>{T.lim=(T.lim||0)+1;return capUp(T,150)}}];
 const SHOPLIM_STD={co:2},SHOPLIM_TOUR={co:2,rar:1,pf:2,sx:3,sl:5};
@@ -764,7 +764,7 @@ function supPickBanner(){return '<h3 style="margin:10px 0 4px">✨ サポカ ピ
 const SKM={};
 function est(me,opp,ef,oe,si,m){const v=me[si]*((ef.mute&&(si==0||si==3))?.7:1),dm=Math.max(8,(30+v*.8)*m*(ef.trend?1.25:1)*(ef.weak?.75:1)-opp[4]*.25*.5)*(oe.tough?.65:1);return'ダメ約'+Math.round(dm*.9)+'〜'+Math.round(dm*1.1)}
 const SKT={};
-const TYC={攻:'#ff4f9a',回:'#2fbf71',補:'#ff9d00',妨:'#8a5cff',運:'#6b7a89',必:'#e6a100',防:'#2f9bff',常:'#16a085'};
+const TYC={攻:'#ff4f9a',回:'#2fbf71',補:'#ff9d00',妨:'#8a5cff',運:'#6b7a89',必:'#e6a100',防:'#2f9bff',常:'#16a085',継:'#d9480f',拡:'#0ea5e9'};
 function estN(me,opp,ef,oe,si,m){const v=me[si]*((ef.mute&&(si==0||si==3))?.7:1),dm=Math.max(8,(30+v*.8)*m*(ef.trend?1.25:1)*(ef.weak?.75:1)-opp[4]*.25*.5)*(oe.tough?.65:1);return[Math.round(dm*.9),Math.round(dm*1.1)]}
 function menuHTML(){const s=cx.mi||0,e=1-s,me=s?cx.Rr:cx.L,op=s?cx.L:cx.Rr,f=cx.b.fr[cx.b.fr.length-1],g=f.g[s],cd=(f.cd&&f.cd[s])||{},ef=(f.ef&&f.ef[s])||{},oe=(f.ef&&f.ef[e])||{},hp=ef.sure?100:Math.round(pr(me.st,op.st).hit*(ef.charm?.65:1)),c=CH[me.cid],oh=f.hp[e],om=e?cx.b.B.max:cx.b.A.max;
 const O=[];
@@ -774,7 +774,7 @@ O.push({id:'ult',ty:'必',n:'🌟 '+c.ult,d:ST[c.us]+'依存の超強力攻撃�
 O.push({id:'guard',ty:'防',n:'🛡 防御',d:'先に動き、このターンの被ダメージを35%軽減。必殺ゲージ+20',tags:['🛡被ダメ-35%','⚡ゲージ+20','⏩先行']});
 const mx=Math.max(1,...O.filter(o=>o.dm).map(o=>(o.dm[0]+o.dm[1])/2)),best=O.filter(o=>o.dm&&!o.dis).sort((a,b)=>b.dm[1]-a.dm[1])[0];
 const row=o=>{const a=o.dm?Math.round((o.dm[0]+o.dm[1])/2):0,ko=o.dm&&!o.dis?(o.dm[0]>=oh?'<b class="ko">撃破!</b>':o.dm[1]>=oh?'<b class="ko2">撃破圏</b>':''):'',star=best&&o===best?'<b class="st">★最大</b>':'';
-return`<div class="mr ${cx.msel==o.id?'sel':''} ${o.dis?'dis':''}" style="--c:${TYC[o.ty]}" onclick="${o.dis?'':`msel('${o.id}')`}"><div class="mm"><div class="r1"><span class="ty">${({攻:'攻撃',回:'回復',補:'補助',妨:'妨害',運:'ランダム',必:'必殺',防:'防御'})[o.ty]}</span><b>${o.n}</b>${star}${ko}</div>${o.dm?`<div class="b2"><i style="width:${Math.round(a/mx*100)}%"></i><span>ダメ約${o.dm[0]}〜${o.dm[1]}</span></div>`:'<div class="b2 none"><span>ダメージなし</span></div>'}<div class="tg">${o.tags.map(t=>`<span>${t}</span>`).join('')}</div></div><div class="hn">${o.hit!=null?`<small>命中</small><b>${o.hit}%</b>`:`<small>命中</small><b style="${o.ty=='妨'?'font-size:13px':''}">${o.ty=='妨'?'必中':'—'}</b>`}${o.dis?`<em>${o.cd?'あと'+o.cd+'T':o.why}</em>`:o.ct?`<em>CT${o.ct}</em>`:''}</div></div>`};
+return`<div class="mr ${cx.msel==o.id?'sel':''} ${o.dis?'dis':''}" style="--c:${TYC[o.ty]}" onclick="${o.dis?'':`msel('${o.id}')`}"><div class="mm"><div class="r1"><span class="ty">${({攻:'攻撃',回:'回復',補:'補助',妨:'妨害',運:'ランダム',必:'必殺',防:'防御',継:'継続',拡:'拡散'})[o.ty]}</span><b>${o.n}</b>${star}${ko}</div>${o.dm?`<div class="b2"><i style="width:${Math.round(a/mx*100)}%"></i><span>ダメ約${o.dm[0]}〜${o.dm[1]}</span></div>`:'<div class="b2 none"><span>ダメージなし</span></div>'}<div class="tg">${o.tags.map(t=>`<span>${t}</span>`).join('')}</div></div><div class="hn">${o.hit!=null?`<small>命中</small><b>${o.hit}%</b>`:`<small>命中</small><b style="${o.ty=='妨'?'font-size:13px':''}">${o.ty=='妨'?'必中':'—'}</b>`}${o.dis?`<em>${o.cd?'あと'+o.cd+'T':o.why}</em>`:o.ct?`<em>CT${o.ct}</em>`:''}</div></div>`};
 const sel=O.find(o=>o.id==cx.msel),grp=(t,l)=>l.length?`<div class="gh">${t}</div>${l.map(row).join('')}`:'';
 const opS=Object.keys(oe).filter(k=>oe[k]>0).map(k=>EFD[k][0]+EFD[k][1]+oe[k]+'T').join(' ');
 return`<div class="card menu"><div class="mt">どうする？ <small>TURN ${f.tn+1}/10 ／ あなたのゲージ ${g}%</small></div><div class="opi">相手 HP <b>${oh}</b>/${om}（${Math.round(oh/om*100)}%） ／ ゲージ ${f.g[e]}%${opS?' ／ '+opS:''}</div>
@@ -788,7 +788,7 @@ function pick(t,n){if(!cx.idle)return;cx.idle=false;const ch={t,n};$('#menu').in
 if(cx.role=='guest'){conn.send({t:'ch',ch});return}cx.chs[0]=ch;if(cx.role=='cpu')cx.chs[1]=aiPick(cx.b.B,cx.b.A);resolve()}
 function resolve(){if(!cx.chs[0]||!cx.chs[1])return;const n=cx.b.fr.length;turn(cx.b,cx.chs[0],cx.chs[1]);cx.chs=[null,null];if(cx.role=='host')conn.send({t:'fr',fr:cx.b.fr.slice(n),over:cx.b.over,win:cx.b.win});play()}
 const SKS={};
-const TYL={攻:'攻撃',回:'回復',補:'補助',妨:'妨害',運:'ランダム',必:'必殺',常:'常時'};
+const TYL={攻:'攻撃',回:'回復',補:'補助',妨:'妨害',運:'ランダム',必:'必殺',常:'常時',継:'継続',拡:'拡散'};
 function skRow(ty,nm,desc,ss,st,pw,uq){return`<div class="skr" style="border-left:5px solid ${TYC[ty]}"><div class="r1"><span class="ty" style="background:${TYC[ty]}">${TYL[ty]}</span><b>${nm}</b>${uq?'<span class="uq">固有</span>':''}</div><div class="skd">${desc}</div><div class="skc">連動: ${ss.map(k=>sc(k,ST[k]+' '+st[k])).join('')}${pw!=null?`<span class="pw">威力目安 <b>${pw}</b></span>`:''}</div></div>`}
 function skList(cid,st,sk,slv){const c=CH[cid];return`<div class="skg">色＝連動するステータス：${ST.map((_,k)=>sc(k)).join('')}</div>`+skRow('攻','通常攻撃','声依存の基本攻撃（威力×1.0）',[0],st,Math.round(30+st[0]*.8))+sk.map(n=>{const t=SKT[n]||['補',[]],m=SKM[n];return skRow(t[0],(RARE.includes(n)?'★':SUPEX.has(n)?'🃏':'')+sn(n)+((slv&&slv[n]>1)?' Lv'+slv[n]:''),SKI[n]+(EVO[n]?`<br>🔼進化：${ST[EVO[n].s]}${st[EVO[n].s]}/${EVO[n].need} で「${EVO[n].to}」に進化`:''),SKS[n]||[],st,m?Math.round((30+(Array.isArray(m[0])?(st[m[0][0]]+st[m[0][1]])/2:st[m[0]])*.8)*m[1]):null,n[0]=='@')}).join('')+skRow('必','🌟 '+c.ult,ST[c.us]+'依存の超強力攻撃（威力×3.2）',[c.us],st,Math.round((30+st[c.us]*.8)*3.2))}
 function whyText(w){const l=cx.b.fr[cx.b.fr.length-1],mi=cx.mi||0,mx=[cx.b.A.max,cx.b.B.max],ko=l.hp[0]<=0||l.hp[1]<=0,my=Math.round(l.hp[mi]/mx[mi]*100),op=Math.round(l.hp[1-mi]/mx[1-mi]*100);return ko?(w?'KO勝ち！相手を倒した':'KO負け…倒されてしまった'):`15ターン終了・判定${w?'勝ち':'負け'}（残りHP ${my}% vs ${op}%）`}
@@ -809,7 +809,7 @@ function supHTML(T){if(!T.sup||!T.sup.length)return'';return`<div class="card"><
 const skN=T=>T.sk.filter(x=>x[0]!='@').length;
 const famOf=n=>{const t=SKT[n]||['補'],ss=SKS[n]||[];return t[0]+':'+(ss.length?ss[0]:'x')};
 const FAMN={'攻:0':'声の攻撃系','攻:1':'顔の攻撃系','攻:2':'SNSの攻撃系','攻:3':'歌の攻撃系','攻:4':'体の攻撃系','攻:5':'賢さの攻撃系'};
-const famName=f=>FAMN[f]||({回:'回復系',補:'補助系',妨:'妨害系',運:'ランダム系',常:'常時系'})[f.split(':')[0]]||f;
+const famName=f=>FAMN[f]||({回:'回復系',補:'補助系',妨:'妨害系',運:'ランダム系',常:'常時系',継:'継続系',拡:'拡散系'})[f.split(':')[0]]||f;
 function sameFam(T,n){T.slv=T.slv||{};return T.sk.filter(x=>x[0]!='@'&&famOf(x)==famOf(n)&&(T.slv[x]||1)<5)}
 function gain(T,n){if(skN(T)<maxSk(T)&&!sameFam(T,n).length){T.sk.push(n);return''}T.swap=n;return'（選択：手札に加える／重ねて強化／取らない）'}
 function skOne(n,st){const t=SKT[n]||['補',[]],m=SKM[n];return skRow(t[0],(RARE.includes(n)?'★':SUPEX.has(n)?'🃏':'')+sn(n),SKI[n],SKS[n]||[],st,m?Math.round((30+(Array.isArray(m[0])?(st[m[0][0]]+st[m[0][1]])/2:st[m[0]])*.8)*m[1]):null,false)}
@@ -938,7 +938,7 @@ function tourBar(T){if(T.sc!='tour')return'';const v=venueOf(T),nx=Math.ceil(T.t
 {id:'hs',ic:'🔥',n:'背水のカンフル剤',p:600,d:'【ツアー限定】以後4ターン、体力が減るほど成長効率UP（体力100で+0%→体力0で+60%。効率が100%を超える！）。失敗率に注意！',f:T=>{T.hs=4;return'背水のカンフル剤！体力が減るほど伸びる(4ターン)'}},
 {id:'pf',ic:'📖',n:'ツアーパンフレット',p:450,d:'【ツアー限定】全トレーニングの習熟+2回',f:T=>{T.pro=T.pro||{};acts(T).forEach(a=>{if(a[1].length)T.pro[a[0]]=(T.pro[a[0]]||0)+2});return'全トレーニングの習熟+2回！'}},
 {id:'vg',ic:'🎁',n:'会場限定グッズ',p:500,d:'【ツアー限定】いまの会場の成長ボーナスが2倍に（その会場にいる間だけ）',f:T=>{T.vg=venueOf(T).i;return venueOf(T).n+'会場の成長ボーナスが2倍に！'}}];
-const TOURP={dr:350,bt:450,nt:600,tg:500,co:2000,sd:1200,rar:3600};
+const TOURP={dr:350,bt:450,nt:600,tg:500,co:2000,sd:1200,rar:2340};
 function SHOPL(T){return T&&T.sc=='tour'?SHOP.map(it=>TOURP[it.id]?{...it,p:TOURP[it.id],d:it.d+(it.id=='rar'?'（ツアー編：1育成につき1回まで）':'')}:it).concat(SHOPX):SHOP}
 function bossUnlock(){cx.unl=null;const m=/^B(\d+)$/.exec(cx.clearKey||''),b=m&&BOSS[+m[1]];if(b&&b.cid&&!S.owned[b.cid+'_UR']){S.owned[b.cid+'_UR']=1;cx.unl=b.cid}}
 const softCap=x=>x>=3500?.125:x>=3000?.25:x>=2500?.5:1;
@@ -958,8 +958,8 @@ function slvUp(n){const T=S.tr;T.slv=T.slv||{};T.slv[n]=Math.min(5,(T.slv[n]||1)
 function slvCancel(){const T=S.tr,it=SHOPX.find(x=>x.id=='sl');T.money+=shopPrice(it,T);T.shopBuys=T.shopBuys||{};T.shopBuys.sl=Math.max(0,(T.shopBuys.sl||1)-1);T.pend={k:'shop'};save();render()}
 V.sups=function(){const ks=Object.keys(S.sup||{}),tot=ks.reduce((a,k)=>a+S.sup[k],0),kinds=new Set(ks.map(k=>k.split('_')[0])).size;return'<h1>🃏 サポカ一覧</h1><div class="mut" style="margin-bottom:6px">全'+SUP.length+'種のうち '+kinds+'種を所持（合計'+tot+'枚）。タップで各ランクの効果が見られます。同じカードを重ねると凸（最大4）で強くなります。</div>'+SUP.map((c,id)=>{const own=['UR','SSR','SR','R'].filter(r=>S.sup[id+'_'+r]),best=own[0];return'<details class="card"><summary class="row" style="gap:10px"><span style="font-size:30px;width:40px;flex:none">'+SE(id,36)+'</span><span style="flex:1"><b>'+c.n+'</b> '+(best?tag(best):'<span class="mut">未所持</span>')+'<div class="mut">伸びる能力：'+c.d+' ／ ✨'+spText(id,'UR',0).replace(/^.*$/,x=>x)+'</div></span></summary>'+['UR','SSR','SR','R'].map(r=>{const n=S.sup[id+'_'+r]||0,lb=Math.min(4,Math.max(0,n-1)),v=supVal(id,r,lb);return'<div style="margin-top:8px;'+(n?'':'opacity:.5')+'">'+tag(r)+' <b>'+(n?'所持'+n+'枚（'+lb+'凸）':'未所持（0凸の効果）')+'</b><div class="mut" style="font-size:12px">初期+'+v.init+' ／ 得意トレ+'+Math.round(v.tb*100)+'%'+(v.cp?' ／ 全ステータス上限+'+v.cp:'')+(v.mo?' ／ 初期資金+¥'+v.mo:'')+'<br>✨'+spText(id,r,lb)+'</div></div>'}).join('')+'</details>'}).join('')+back()};
 const SHOPX2=[
-{id:'sx',ic:'🧩',n:'スキル枠拡張チケット',p:2000,d:'【ツアー限定】スキルの所持上限+1（1育成につき3回まで）',f:T=>{T.xs=(T.xs||0)+1;return'スキルの所持上限が+1！（'+skN(T)+'/'+maxSk(T)+'）'}},
-{id:'sl',ic:'📈',n:'スキルレベルアップ教本',p:2000,d:'【ツアー限定】所持スキル1つのLvを+1（最大Lv5・1育成につき5回まで）',f:T=>{if(!T.sk.some(x=>x[0]!='@'&&((T.slv&&T.slv[x])||1)<5)){T.money+=2000;T.shopBuys.sl=Math.max(0,(T.shopBuys.sl||1)-1);return'強化できるスキルがありません（返金）'}T.pend={k:'slup'};return'教本を開いた…'}}];
+{id:'sx',ic:'🧩',n:'スキル枠拡張チケット',p:1300,d:'【ツアー限定】スキルの所持上限+1（1育成につき3回まで）',f:T=>{T.xs=(T.xs||0)+1;return'スキルの所持上限が+1！（'+skN(T)+'/'+maxSk(T)+'）'}},
+{id:'sl',ic:'📈',n:'スキルレベルアップ教本',p:1300,d:'【ツアー限定】所持スキル1つのLvを+1（最大Lv5・1育成につき5回まで）',f:T=>{if(!T.sk.some(x=>x[0]!='@'&&((T.slv&&T.slv[x])||1)<5)){T.money+=1300;T.shopBuys.sl=Math.max(0,(T.shopBuys.sl||1)-1);return'強化できるスキルがありません（返金）'}T.pend={k:'slup'};return'教本を開いた…'}}];
 SHOPX.push(...SHOPX2);
 const SKTAB={
 "神ボイス":["🎤",0,"a1.9"],
@@ -1076,8 +1076,8 @@ const SKTAB={
 };
 const BK={pw:.45,pwd:3000,cb:.12,cbd:10000,dr:.1,drd:12000};
 const PASD={'@30':{bonkyu:1},'@29':{xr:.5},'@29b':{refl:{p:.5,r:.5}},'鋼のメンタル':{dr:.92},'天性の声帯':{pw:1.1},'ラッキーガール':{cb:.2},'熟練のステージ慣れ':{hb:.06},'スタミナお化け':{hpx:1.12},'ハングリー精神':{g:85},'カリスマ':{ob:220},'不屈の闘志':{fi:1.4},'回復体質':{regen:.02},'ファンの加護':{surv:1},'ダブルテンポ':{xr:.15},'ロケットスタート':{early:1.25},'スロースターター':{late:1.25},'コレクター':{col:1.2}};
-const PASDESC={bonkyu:v=>'体の値に応じて、与ダメージ最大+'+Math.round(BK.pw*100)+'%／クリティカル率最大+'+Math.round(BK.cb*100)+'%／受けるダメージ最大-'+Math.round(BK.dr*100)+'%（体'+Math.max(BK.pw*BK.pwd,BK.cb*BK.cbd,BK.dr*BK.drd)+'以上で最大）',dr:v=>'受けるダメージ-'+Math.round((1-v)*100)+'%',pw:v=>'与えるダメージ+'+Math.round((v-1)*100)+'%',cb:v=>'クリティカル率+'+Math.round(v*100)+'%',hb:v=>'命中率+'+Math.round(v*100)+'%',hpx:v=>'最大HP+'+Math.round((v-1)*100)+'%',g:v=>'バトル開始時の必殺ゲージ+'+v,ob:v=>'行動順が先になりやすい(賢さ+'+v+'相当)',fi:v=>'HPが30%以下のとき与ダメージ+'+Math.round((v-1)*100)+'%',regen:v=>'毎ターン終了時にHP'+Math.round(v*100)+'%回復',surv:v=>'致死ダメージを1度だけHP1で耐える',xr:v=>'行動のあと'+Math.round(v*100)+'%の確率で、もう1回行動できる',early:v=>'序盤(3ターンまで)の与ダメージ+'+Math.round((v-1)*100)+'%',late:v=>'終盤(8ターン目以降)の与ダメージ+'+Math.round((v-1)*100)+'%',col:v=>'手札が5枚そろっていると与ダメージ+'+Math.round((v-1)*100)+'%',refl:v=>'自分が攻撃されたとき'+Math.round(v.p*100)+'%の確率で、受けたダメージの'+Math.round(v.r*100)+'%を相手に返す'};
-function sdPas(f,o){for(const k in o){const v=o[k];if(k=='dr')f.dr=(f.dr||1)*v;else if(k=='pw')f.pw=(f.pw||1)*v;else if(k=='cb')f.cb=(f.cb||0)+v;else if(k=='hb')f.hb=(f.hb||0)+v;else if(k=='ob')f.ob=(f.ob||0)+v;else if(k=='hpx'){f.max=Math.round(f.max*v);f.hp=f.max}else if(k=='bonkyu'){const b=f.s[4];f.pw=(f.pw||1)*(1+Math.min(BK.pw,b/BK.pwd));f.cb=(f.cb||0)+Math.min(BK.cb,b/BK.cbd);f.dr=(f.dr||1)*(1-Math.min(BK.dr,b/BK.drd))}else f[k]=v}}
+const PASDESC={uta:v=>'歌の値に応じて、与ダメージ最大+30%／クリティカル率最大+10%（歌1050以上で最大）',sns:v=>'SNSの値に応じて、与ダメージ最大+20%／バトル開始時の必殺ゲージ最大+30（SNS900以上で最大）',bonkyu:v=>'体の値に応じて、与ダメージ最大+'+Math.round(BK.pw*100)+'%／クリティカル率最大+'+Math.round(BK.cb*100)+'%／受けるダメージ最大-'+Math.round(BK.dr*100)+'%（体'+Math.max(BK.pw*BK.pwd,BK.cb*BK.cbd,BK.dr*BK.drd)+'以上で最大）',dr:v=>'受けるダメージ-'+Math.round((1-v)*100)+'%',pw:v=>'与えるダメージ+'+Math.round((v-1)*100)+'%',cb:v=>'クリティカル率+'+Math.round(v*100)+'%',hb:v=>'命中率+'+Math.round(v*100)+'%',hpx:v=>'最大HP+'+Math.round((v-1)*100)+'%',g:v=>'バトル開始時の必殺ゲージ+'+v,ob:v=>'行動順が先になりやすい(賢さ+'+v+'相当)',fi:v=>'HPが30%以下のとき与ダメージ+'+Math.round((v-1)*100)+'%',regen:v=>'毎ターン終了時にHP'+Math.round(v*100)+'%回復',surv:v=>'致死ダメージを1度だけHP1で耐える',xr:v=>'行動のあと'+Math.round(v*100)+'%の確率で、もう1回行動できる',early:v=>'序盤(3ターンまで)の与ダメージ+'+Math.round((v-1)*100)+'%',late:v=>'終盤(8ターン目以降)の与ダメージ+'+Math.round((v-1)*100)+'%',col:v=>'手札が5枚そろっていると与ダメージ+'+Math.round((v-1)*100)+'%',refl:v=>'自分が攻撃されたとき'+Math.round(v.p*100)+'%の確率で、受けたダメージの'+Math.round(v.r*100)+'%を相手に返す'};
+function sdPas(f,o){for(const k in o){const v=o[k];if(k=='dr')f.dr=(f.dr||1)*v;else if(k=='pw')f.pw=(f.pw||1)*v;else if(k=='cb')f.cb=(f.cb||0)+v;else if(k=='hb')f.hb=(f.hb||0)+v;else if(k=='ob')f.ob=(f.ob||0)+v;else if(k=='hpx'){f.max=Math.round(f.max*v);f.hp=f.max}else if(k=='bonkyu'){const b=f.s[4];f.pw=(f.pw||1)*(1+Math.min(BK.pw,b/BK.pwd));f.cb=(f.cb||0)+Math.min(BK.cb,b/BK.cbd);f.dr=(f.dr||1)*(1-Math.min(BK.dr,b/BK.drd))}else if(k=='uta'){const b=f.s[3];f.pw=(f.pw||1)*(1+Math.min(.3,b/3500));f.cb=(f.cb||0)+Math.min(.1,b/10000)}else if(k=='sns'){const b=f.s[2];f.pw=(f.pw||1)*(1+Math.min(.2,b/4500));f.g=(f.g||0)+Math.min(30,Math.round(b/35))}else f[k]=v}}
 const EFN={weak:'弱体',charm:'魅了(命中低下)',mute:'声・歌低下',trend:'攻撃アップ',tough:'被ダメ軽減',sure:'命中100%',vuln:'防御ダウン(被ダメ増)',accup:'命中アップ',critup:'クリティカル率アップ',critdn:'クリティカル率ダウン'};
 const SDKEY={T:['trend','self'],K:['tough','self'],S:['sure','self'],Ua:['accup','self'],Uc:['critup','self'],W:['weak','foe'],C:['charm','foe'],M:['mute','foe'],V:['vuln','foe'],Dc:['critdn','foe']};
 const SDSELFDEB={sW:'weak',sC:'charm',sM:'mute'};
@@ -1209,6 +1209,46 @@ val:(a,d,c)=>estD(a,d,0,2.2)+c.hv(a.max*.06)+(a.pw<1.6?c.av*.15*.8*Math.min(3,c.
 CUSTOM['@31']={e:'🌺',st:3,u:1,ty:'攻',tg:['🌺使うたびに花が咲く(5輪で満開)','💚HP回復','⚡ゲージ加算','⬆満開：攻撃アップ3T'],d:'使うたびに「花」が1輪咲く：歌の攻撃(威力1.7＋0.3×輪数)＋ゲージ+15＋HP(輪数×3%)回復。5輪目の【満開】は歌の最強攻撃(威力3.8)＋攻撃アップ(3T)＋ゲージ+40＋HP12%回復。満開のあとは1輪目から咲き直す【固有/CT2】',
 cust:(a,d,l)=>{const L=sn('@31'),n=(a.bloom||0)+1;if(n>=5){a.bloom=0;const t=hit(a,d,3,3.8,'🌸'+L+'（満開）！'),h=hl(a,.12);sdSet(a,'trend',3,1);gg(a,40);return t+'（満開！HP+'+h+'・攻撃アップ3T・ゲージ+40）'}a.bloom=n;const t=hit(a,d,3,1.7+.3*n,'🌺'+L+'（'+n+'輪目）！'),h=hl(a,.03*n);gg(a,15);return t+'（HP+'+h+'・ゲージ+15）'},
 val:(a,d,c)=>{const n=(a.bloom||0)+1;return n>=5?estD(a,d,3,3.8)+c.hv(a.max*.12)+c.av*.25*.8*Math.min(3,c.rem)+Math.min(40,100-a.g)/100*c.ult*.8:estD(a,d,3,1.7+.3*n)+c.hv(a.max*.03*n)+Math.min(15,100-a.g)/100*c.ult*.8}};
+
+const NEWD={
+"サビ前ブレス":["🌬",3,"N1.9 H6 G10"],
+"ウィスパーボイス":["🤫",3,"a1.5 M3 sh8:2"],
+"フェイク":["🎼",3,"a1.4 f7"],
+"アカペラ":["🎙",3,"a2.0 K2"],
+"バラード":["🎻",3,"hot6:3 sh6:3 G15","継"],
+"リフレイン":["🔁",3,"a1.6 c1"],
+"ビブラート":["〰",[3,5],"d1.15"],
+"ハイノート":["🎶",3,"a2.5 R4"],
+"背水のシャウト":["😤",3,"a1.6/selfLow2.8"],
+"大バズり":["🚀",2,"a1.8 x2:.18"],
+"じわじわ炎上":["🕯",2,"dot6:3 G10","継"],
+"ネットニュース":["📰",2,"f9 V2"],
+"いいね爆撃":["❤",2,"d1.15 G10"],
+"固定ツイート":["📌",[2,5],"sh12:3 K2 G10","継"],
+"相互フォロー":["🤝",[2,4],"hot5:3 T2","継"],
+"スパチャ":["💰",2,"H8s2:.3 G30"],
+"アンチ対策":["🧱",[2,5],"X K2 H6"],
+"世界を変える歌声":["🌍",3,"a3.7 M3 H8"],
+"トレンドの女王":["👑",2,"^T3 a3.0 x2:.2 G15"],
+"ウィスパー・クライシス":["🤫",3,"a2.4 M3 sh12:3"],
+"ララバイ":["🛌",3,"hot9:3 sh9:3 G20 X","継"],
+"超拡散バズ":["🚀",2,"a2.8 x2:.28 W2"],
+"大炎上":["🔥",2,"dot9:3 W3 f6 G15","継"]};
+for(const n in NEWD){const [e,st,fx,ty]=NEWD[n];sdRegister(n,{e,st,fx:sdParse(fx),ty})}
+CUSTOM['アンコール']={e:'🔄',st:3,ty:'補',tg:['🔄直前に使ったスキルをもう一度','⏱再使用待ちは無視'],d:'直前に使ったスキルをもう一度発動する（その技の再使用待ちは無視。レベル強化も反映）。まだ何も使っていないときは歌の攻撃(威力1.6)',
+cust:(a,d,l)=>{const n=a.lsk&&a.sk.includes(a.lsk)&&SKD[a.lsk]?a.lsk:null;if(!n)return hit(a,d,3,1.6,'🔄アンコール！')+'（まだ使った技がないので歌の攻撃）';return '🔄アンコール！→ '+skill(a,d,n)},
+val:(a,d,c)=>{const n=a.lsk&&a.sk.includes(a.lsk)&&SKD[a.lsk]?a.lsk:null;return n?sdValue(n,a,d)*.9:estD(a,d,3,1.6)}};
+CUSTOM['フォロワー募集']={e:'📢',st:2,ty:'拡',tg:['👥フォロワー+3(最大10)','⚡ゲージ+10'],d:'SNSの攻撃(威力1.3)＋「フォロワー」+3人(最大10)＋ゲージ+10。フォローは【大拡散】で使い切って威力に変えられる',
+cust:(a,d,l)=>{const t=hit(a,d,2,1.3,'📢フォロワー募集！');a.fol=Math.min(10,(a.fol||0)+3);gg(a,10);return t+'（フォロワー'+a.fol+'/10・ゲージ+10）'},
+val:(a,d,c)=>estD(a,d,2,1.3)+Math.min(10,100-a.g)/100*c.ult*.8+((a.fol||0)<10?c.av*.3:0)};
+CUSTOM['フォロワー大募集']={e:'📢',st:2,ty:'拡',tg:['👥フォロワー+5(最大10)','⚡ゲージ+20'],d:'SNSの攻撃(威力2.0)＋「フォロワー」+5人(最大10)＋ゲージ+20＋HP6%回復',
+cust:(a,d,l)=>{const t=hit(a,d,2,2.0,'📢フォロワー大募集！'),h=hl(a,.06);a.fol=Math.min(10,(a.fol||0)+5);gg(a,20);return t+'（フォロワー'+a.fol+'/10・ゲージ+20・HP+'+h+'）'},
+val:(a,d,c)=>estD(a,d,2,2.0)+c.hv(a.max*.06)+Math.min(20,100-a.g)/100*c.ult*.8+((a.fol||0)<10?c.av*.4:0)};
+CUSTOM['大拡散']={e:'🌐',st:2,ty:'拡',tg:['👥フォロワーを使い切る','🌐威力1.5〜4.0'],d:'フォロワーを全て使って拡散：SNSの攻撃(威力＝1.5＋0.25×フォロワー数、最大4.0)。フォロワーは0に戻る',
+cust:(a,d,l)=>{const n=a.fol||0;a.fol=0;return hit(a,d,2,1.5+.25*n,'🌐大拡散！（フォロワー'+n+'人）')},
+val:(a,d,c)=>estD(a,d,2,1.5+.25*(a.fol||0))*((a.fol||0)>=6?1.15:.8)};
+Object.assign(PASD,{'歌姫の風格':{uta:1},'絶対音感':{cb:.12,hb:.05},'フォロワー軍団':{sns:1}});
+for(const n of ['サビ前ブレス','ウィスパーボイス','フェイク','アカペラ','バラード','リフレイン','ビブラート','ハイノート','背水のシャウト','大バズり','じわじわ炎上','ネットニュース','いいね爆撃','固定ツイート','相互フォロー','スパチャ','アンチ対策','アンコール','フォロワー募集','大拡散','歌姫の風格','絶対音感','フォロワー軍団'])if(!SKN.includes(n))SKN.push(n);
 for(const id in CUSTOM)sdRegister(id,CUSTOM[id]);
 for(const n in PASD){PASSV[n]=f=>sdPas(f,PASD[n]);SKI[n]='【常時】'+Object.keys(PASD[n]).map(k=>PASDESC[k](PASD[n][k])).join('／');SKT[n]=['常',[]];SKS[n]=[];delete SKM[n]}
 try{const bad=sdValidate();if(bad.length)console.warn('スキル定義の問題:',bad)}catch(e){console.warn('スキル定義の検査に失敗',e)}
