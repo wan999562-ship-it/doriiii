@@ -971,7 +971,7 @@ function tourBar(T){if(T.sc!='tour')return'';const v=venueOf(T),nx=Math.ceil(T.t
 const TOURP={dr:350,bt:450,nt:600,tg:500,co:2000,sd:1200,rar:2340};
 function SHOPL(T){return T&&T.sc=='tour'?SHOP.map(it=>TOURP[it.id]?{...it,p:TOURP[it.id],d:it.d+(it.id=='rar'?'（ツアー編：1育成につき1回まで）':'')}:it).concat(SHOPX):SHOP}
 function bossUnlock(){cx.unl=null;const m=/^B(\d+)$/.exec(cx.clearKey||''),b=m&&BOSS[+m[1]];if(b&&b.cid&&!S.owned[b.cid+'_UR']){S.owned[b.cid+'_UR']=1;cx.unl=b.cid}}
-const softCap=x=>x>=3500?.125:x>=3000?.25:x>=2500?.5:1;
+const softCap=x=>x>=3500?.35:x>=3000?.5:x>=2500?.7:1;
 const maxSk=T=>MAXSK+((T&&T.xs)||0)+(T?sklSlot(T):0);
 function skOpts(T){const o=SKN.filter(x=>!T.sk.includes(x)).sort(()=>Math.random()-.5).slice(0,3+(Math.random()<Math.min(1,supSp(T,'choice')*4)?1:0)),rr=RARE.filter(x=>!T.sk.includes(x));if(o.length&&rr.length&&Math.random()<.15+supSp(T,'rare')+(T.lesTak?.45:0))o[0]=P(rr);supEx(T,o);return o}
 const bstC=c=>'--bgx:linear-gradient(180deg,#fff5 0,#fff0 50%,#0002 51%,#0000 100%),linear-gradient('+c+','+c+');--shx:0 4px 0 color-mix(in srgb,'+c+' 55%,#000),0 8px 16px '+c+'55;text-shadow:0 1px 0 #0006';
